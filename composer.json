@@ -1,9 +1,14 @@
 {
-	"name": "hubipe/finstat",
+	"name": "be-soft/finstat.vendor",
 	"description": "FinStat.sk API client for PHP",
 	"keywords": ["finstat", "api", "finstat api"],
 	"license": "MIT",
 	"authors": [
+		{
+			"name": "BE-SOFT a.s.",
+			"email": "admin@besoft.sk",
+			"homepage": "https://besoft.sk/"
+		},
 		{
 			"name": "Petr Hubík",
 			"homepage": "http://hubik.net"
