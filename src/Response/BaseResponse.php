@@ -27,17 +27,38 @@ abstract class BaseResponse extends ObjectPrototype implements IResponse
 	{
 		Type::checkType($httpHeaders, 'string:int:string[][]');
 
-		if (!array_key_exists('Finstat-Daily-Limit-Current', $httpHeaders)
-			|| !array_key_exists('Finstat-Daily-Limit-Max', $httpHeaders)
-			|| !array_key_exists('Finstat-Monthly-Limit-Current', $httpHeaders)
-			|| !array_key_exists('Finstat-Monthly-Limit-Max', $httpHeaders)) {
+		$dailyLimitCurrentKey = $this->resolveHeaderKey($httpHeaders, 'Finstat-Daily-Limit-Current');
+		$dailyLimitMaxKey = $this->resolveHeaderKey($httpHeaders, 'Finstat-Daily-Limit-Max');
+		$monthlyLimitCurrentKey = $this->resolveHeaderKey($httpHeaders, 'Finstat-Monthly-Limit-Current');
+		$monthlyLimitMaxKey = $this->resolveHeaderKey($httpHeaders, 'Finstat-Monthly-Limit-Max');
+
+		if ($dailyLimitCurrentKey === null
+			|| $dailyLimitMaxKey === null
+			|| $monthlyLimitCurrentKey === null
+			|| $monthlyLimitMaxKey === null) {
 			throw new ParserException('FinStat response is missing limit headers.');
 		}
 
-		$this->dailyLimitCurrent = (int) $httpHeaders['Finstat-Daily-Limit-Current'][0];
-		$this->dailyLimitMax = (int) $httpHeaders['Finstat-Daily-Limit-Max'][0];
-		$this->monthlyLimitCurrent = (int) $httpHeaders['Finstat-Monthly-Limit-Current'][0];
-		$this->monthlyLimitMax = (int) $httpHeaders['Finstat-Monthly-Limit-Max'][0];
+		$this->dailyLimitCurrent = (int) $httpHeaders[$dailyLimitCurrentKey][0];
+		$this->dailyLimitMax = (int) $httpHeaders[$dailyLimitMaxKey][0];
+		$this->monthlyLimitCurrent = (int) $httpHeaders[$monthlyLimitCurrentKey][0];
+		$this->monthlyLimitMax = (int) $httpHeaders[$monthlyLimitMaxKey][0];
+	}
+
+	private function resolveHeaderKey(array $httpHeaders, string $expectedHeader): ?string
+	{
+		if (array_key_exists($expectedHeader, $httpHeaders)) {
+			return $expectedHeader;
+		}
+
+		$expectedHeaderLower = strtolower($expectedHeader);
+		foreach ($httpHeaders as $header => $values) {
+			if (strtolower($header) === $expectedHeaderLower) {
+				return $header;
+			}
+		}
+
+		return null;
 	}
 
 	public function getDailyLimitCurrent(): int
