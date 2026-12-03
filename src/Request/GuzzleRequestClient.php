@@ -11,6 +11,7 @@ use Hubipe\FinStat\Exception\RequestException;
 use Hubipe\FinStat\Exception\UnsatisfiedDependencyException;
 use Hubipe\FinStat\Response\IResponse;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\RequestOptions;
 
 class GuzzleRequestClient extends ObjectPrototype implements IRequestClient
@@ -42,7 +43,10 @@ class GuzzleRequestClient extends ObjectPrototype implements IRequestClient
 				$serviceUrl,
 				$options
 			);
-		} catch (\GuzzleHttp\Exception\RequestException $e) {
+		} catch (TransferException $e) {
+			// TransferException covers every transfer failure: in Guzzle 7 and 8 ConnectException is not
+			// a RequestException, and Guzzle 8 also raises NetworkException (connection reset, timeout after
+			// connecting) outside of it
 			throw new RequestException('FinStat request error: ' . $e->getMessage(), 0, $e);
 		}
 
