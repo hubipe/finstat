@@ -21,7 +21,7 @@ class GuzzleRequestClient extends ObjectPrototype implements IRequestClient
 	private $client;
 
 	/** @var array */
-	private $options;
+	private $options = [];
 
 	public function call(IRequest $request): IResponse
 	{
